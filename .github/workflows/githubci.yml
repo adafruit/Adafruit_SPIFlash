@@ -115,3 +115,13 @@ jobs:
         files: build/${{ matrix.arduino-platform }}.zip
         fail_on_unmatched_files: false
         body: "Select the zip file corresponding to your board from the list below."
+
+  # the one check the branch ruleset requires: red unless every job in needs succeeded, so a new job joins needs
+  ci-ok:
+    if: always()
+    needs: [pre-commit, build]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e '., all(. == "success")' <<<"$RESULTS"
