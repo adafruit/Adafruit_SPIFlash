@@ -15,7 +15,8 @@ pr-review reads this file from the PR's base branch, never the PR's own copy.
 ## What counts as a defect
 
 - An internal-flash transport (RP2040, ESP32) reaching outside the window its core reserves, or an address picked
-  here in place of that window.
+  here in place of that window. The CircuitPython window (`Adafruit_FlashTransport_RP2040::CPY_START_ADDR`,
+  `CPY_SIZE`) as it is defined now is the exception to both; a change to either value is not.
 - A change to one example's `flash_config.h` not copied to every other example's (`tools/update-flash_config.py`).
 - A public API change that leaves an example or a transport stale.
 - A library a core bundles, so CI stays green, used without its `library.properties` `depends=` entry.
@@ -36,8 +37,8 @@ defect.
 
 Do not repeat what CI and pre-commit already report (example build failures, `.claude/` script test failures, formatting
 and spelling); a cause you verified independently is still a finding. Report what they cannot see: a build failure in
-the HIL sketches (`test/hil/`, outside `examples/`), what a sketch does on a flash chip (CI runs no HIL): transport
-behaviour, window and region bounds at run time, and cores and boards outside its build matrix.
+the HIL sketches (`test/hil/`, outside `examples/`); what a sketch does on a flash chip, since CI runs no HIL (transport
+behaviour, window and region bounds at run time); and cores and boards outside CI's build matrix.
 
 ## Limits
 
