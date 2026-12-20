@@ -14,10 +14,11 @@
 
 ## Code Rules
 
-- `.pre-commit-config.yaml` is authoritative: clang-format v15 on C/C++ (never `examples/SdFat_format` or `tools`),
-  codespell with `-w`.
-- The internal-flash transports (`rp2040`, `esp32`) share the chip with the running program: their window is what
-  the core reserves (the RP2040 core's Flash Size menu, the ESP32 partition table), never an address picked here.
+- `.pre-commit-config.yaml` is authoritative for format and spelling; never reformat `examples/SdFat_format` or `tools`.
+- The internal-flash transports (`rp2040`, `esp32`) share the chip with the running program: their window is what the
+  core reserves (the RP2040 core's Flash Size menu, the ESP32 partition table), never an address picked here, except the
+  existing CircuitPython window (`Adafruit_FlashTransport_RP2040::CPY_START_ADDR`, `CPY_SIZE`), which
+  `Adafruit_FlashTransport_RP2040_CPY` uses.
 
 ## Skills
 
@@ -58,5 +59,3 @@
   for Claude Code (`@AGENTS.md`). Edit this file, not `CLAUDE.md`.
 - Skills are in `.claude/skills/<name>/SKILL.md`. Claude Code and Copilot find them there; other agents (e.g. Codex,
   which looks in `.agents/skills/`) read the skill paths listed above.
-- No symlinks anywhere in this repository (e.g. `AGENTS.md` -> `CLAUDE.md`, `.agents` -> `.claude`): the Arduino Library
-  Manager rejects a release that contains one (arduino-lint rule LS005). The `no-symlinks` pre-commit hook checks it.
