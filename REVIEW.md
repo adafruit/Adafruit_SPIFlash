@@ -22,8 +22,8 @@ pr-review reads this file from the PR's base branch, never the PR's own copy.
 - A HIL sketch that lets a malformed, misaligned or out-of-window request reach an erase or write.
 - A new or substantially changed `.claude/` script without its test in `.claude/test/`.
 - A contract page left saying something its script no longer does.
-- Not a defect, but always reported: a `test/hil/*.json` change that widens a test region or adds a board's storage,
-  for the maintainer's board-specific decision.
+- Not a defect, but always reported: a `test/hil/*.json` change that moves or widens a test region or adds a board's
+  storage, for the maintainer's board-specific decision.
 
 ## Evidence
 
@@ -34,10 +34,10 @@ defect.
 
 ## Leave to CI
 
-Do not repeat what CI and pre-commit already report (build, test, HIL, formatting, spelling and static-analysis
-failures); a cause you verified independently is still a finding. Report what they cannot see: what a sketch does on
-a flash chip (CI runs no HIL): transport behaviour, window and region bounds at run time, and cores and boards outside
-its build matrix.
+Do not repeat what CI and pre-commit already report (build failures, `.claude/` script test failures, formatting and
+spelling); a cause you verified independently is still a finding. Report what they cannot see: what a sketch does on a
+flash chip (CI runs no HIL): transport behaviour, window and region bounds at run time, and cores and boards outside its
+build matrix.
 
 ## Limits
 
