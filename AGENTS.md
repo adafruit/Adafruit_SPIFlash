@@ -28,6 +28,7 @@
   (`${AGENTRC_DIR:-$HOME/.claude}`); CI fetches the commit `test/hil/agentrc.json` pins instead.
 - Hardware diagnosis and repair use agentrc's `hw-debugger`; independent hardware claims and committed-fix validation
   use `hw-validator`; routine HIL runs use `hil-operator` — all orchestrated by `chief`.
+- `pr-review` policy for this repo: `REVIEW.md`, read from the PR's base branch.
 
 ## Build and Validate
 
