@@ -34,10 +34,10 @@ defect.
 
 ## Leave to CI
 
-Do not repeat what CI and pre-commit already report (build failures, `.claude/` script test failures, formatting and
-spelling); a cause you verified independently is still a finding. Report what they cannot see: what a sketch does on a
-flash chip (CI runs no HIL): transport behaviour, window and region bounds at run time, and cores and boards outside its
-build matrix.
+Do not repeat what CI and pre-commit already report (example build failures, `.claude/` script test failures, formatting
+and spelling); a cause you verified independently is still a finding. Report what they cannot see: a build failure in
+the HIL sketches (`test/hil/`, outside `examples/`), what a sketch does on a flash chip (CI runs no HIL): transport
+behaviour, window and region bounds at run time, and cores and boards outside its build matrix.
 
 ## Limits
 
