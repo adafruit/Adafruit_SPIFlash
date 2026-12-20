@@ -17,7 +17,8 @@
 - `.pre-commit-config.yaml` is authoritative for format and spelling; never reformat `examples/SdFat_format` or `tools`.
 - The internal-flash transports (`rp2040`, `esp32`) share the chip with the running program: their window is what the
   core reserves (the RP2040 core's Flash Size menu, the ESP32 partition table), never an address picked here, except the
-  existing CircuitPython window (`CPY_START_ADDR`, `CPY_SIZE`) of `Adafruit_FlashTransport_RP2040_CPY`.
+  existing CircuitPython window (`Adafruit_FlashTransport_RP2040::CPY_START_ADDR`, `CPY_SIZE`), which
+  `Adafruit_FlashTransport_RP2040_CPY` uses.
 
 ## Skills
 
