@@ -6,9 +6,16 @@ description: The Adafruit SPIFlash HIL contract, under agentrc's `hil` rules. Us
 # HIL contract
 
 Read agentrc's `hil` skill first; this page supplies its contract sections. The mechanics are agentrc's `arduino`
-skill (`arduino_hil.py`, `arduino_remote.py`), shared with Adafruit TinyUSB Arduino, whose HIL contract has the same
-commands, budgets, session rules and recovery; this page names what is this library's. Manual runs only: no CI job
-runs this test. Scripts, all in `scripts/`, each with its usage in its docstring:
+skill (`arduino_hil.py`, `arduino_remote.py`). The commands, budgets, session rules, report and recovery
+are Adafruit TinyUSB Arduino's HIL contract's, which the command below prints; read it too. This page names what is this
+library's.
+
+```bash
+gh api -H 'Accept: application/vnd.github.raw' \
+  repos/adafruit/Adafruit_TinyUSB_Arduino/contents/.claude/skills/hil-contract/SKILL.md
+```
+
+Manual runs only: no CI job runs this test. Scripts, all in `scripts/`, each with its usage in its docstring:
 
 - `hil_test.py`: the harness on the host with the boards (this library's profile and tests).
 - `hil_remote.py`: drives the harness on ci.lan from the dev PC that built the firmware.
@@ -33,7 +40,7 @@ ci.lan has no arduino-cli and no checkout of this library: firmware is built on 
 each requested board not-run naming the missing file.
 
 A roster entry is the `arduino` skill's (`name`, the board's name in agentrc's board registry and its lock; `uid`, the
-DUT's USB serial; `usb_port`; `probe`, its debug probe's serial, whose registry entry supplies the flasher and the
+DUT's USB serial; `probe`, its debug probe's serial, whose registry entry supplies the flasher and the
 `debug` route, or a dev PC's unregistered board's own `flasher` and `debug`) plus this library's `arduino` section:
 
 - `tests`: `["spiflash_region"]`.
@@ -46,9 +53,8 @@ The regions are disposable by the maintainer's decision (2026-11-03): on the Met
 QSPI flash (the region is its last 4 KiB sector, 0x1ff000), on the Pico its FS region (the last 4 KiB sector of the
 1 MiB window, 0xff000). Never widen a region or add a board's storage without that decision for the board.
 
-ci.lan's boards are also on tinyusb's roster, tinyuf2's and Adafruit TinyUSB Arduino's. This contract performs no
-rig-wide operation. **Farm check**: tinyusb's launcher, `ssh ci.lan 'cd ~/code/tinyusb && python3
-test/hil/helper/hil_farm_check.py -b <board>...'`.
+This contract performs no rig-wide operation. **Farm check**: tinyusb's launcher,
+`ssh ci.lan 'cd ~/code/tinyusb && python3 test/hil/helper/hil_farm_check.py -b <board>...'`.
 
 ## Selection
 
@@ -106,11 +112,10 @@ On the dev PC with the board: `python3 $H/hil_test.py run [-b BOARD]... test/hil
 
 ## Reservation
 
-As the `arduino` skill's Locks: the board lock `/tmp/tinyusb-hil-locks/<name>.lock` and the pending kind
-`arduino-hil` are shared with tinyusb, tinyuf2 and Adafruit TinyUSB Arduino. `hil_test.py run` and `commission` lock
-each board themselves; a manual session holds it under a reason unique to its attempt, `arduino-hil session
-<attempt dir> <token>`. Cleanup state is `spiflash_restore` flashed, the region read back erased, every child proven
-ended, and the hold released.
+As the `arduino` skill's Locks, with the board lock `/tmp/tinyusb-hil-locks/<name>.lock`. `hil_test.py run` and
+`commission` lock each board themselves; a manual session holds it under a reason unique to its attempt,
+`arduino-hil session <attempt dir> <token>`. Cleanup state is `spiflash_restore` flashed, the region
+read back erased, every child proven ended, and the hold released.
 
 ## Results
 
@@ -124,9 +129,15 @@ Adafruit TinyUSB Arduino's Recovery, run in this library's attempt dir with its 
 with the region in an unknown state is not data loss: the region is disposable.
 
 `spiflash_restore` cannot erase, so a region left programmed (a battery aborted after `RUN`, or its cleanup `ERASE`
-failed) fails step 3's restore with `erased=0`. Under the same hold R, after that restore has checked the failed
-run's receipts, erase it with `spiflash_region`'s battery, which ends in `ERASE` and a `CHECK` of `erased=1`, then
-rerun step 3; a failed `check` keeps the hold, reported:
+failed) fails a restore with `erased=0`. Take the hold (steps 1 and 2; R is its reason), then run step 3 without
+`--release`: it checks the failed run's receipts and keeps the hold.
+
+- Exit 0: `hil_test.py release -b <board> --under-hold R`.
+- Exit 1 with `erased=0` in its `evidence`: run the two commands below, which erase the region (`spiflash_region`'s
+  battery ends in `ERASE` and a `CHECK` of `erased=1`), then, even if one failed, step 3 with `--release`. A command
+  whose result has a non-empty `survivors` left a child not proven ended: run nothing more on the board,
+  take the next case.
+- Any other exit: end the hold as agentrc's `hil` Board locks says for a failed restoration, and report it.
 
 ```bash
 python3 $H/hil_test.py flash -b <board> --build-record build/hil/<board>.build.json --sketch spiflash_region \
@@ -135,9 +146,15 @@ python3 $H/hil_test.py check -b <board> --build-record build/hil/<board>.build.j
   --under-hold R <roster>
 ```
 
-On ci.lan add `--staged manifest.json` to both, as to `restore`. A session whose `close` failed on `erased=0` runs
-the same as `session exec <id> flash|check --bundle bundles/restore --build-record build/hil/<board>.build.json ...`,
-then `session close <id>` again.
+On ci.lan add `--staged manifest.json` to both, as to `restore`.
+
+In a session that may have left the region programmed, run both before `session close <id>` (the same stop
+at a non-empty `survivors` applies), as
+`session exec <id> flash|check --bundle bundles/restore --build-record build/hil/<board>.build.json ...`; the session
+supplies `-b`, `--under-hold`, `--staged` and the roster. A close with `restoreExit` 6 has released the board and ended
+the session. When it failed on `erased=0`, run the recovery above in the session's attempt dir, adding
+`--bundle bundles/restore` to `restore`, `flash` and `check` and leaving out `--report`; if a child in the
+`survivors` of a session command's `result.json` still runs, or you cannot tell that it ended, report it instead.
 
 ## Limits
 

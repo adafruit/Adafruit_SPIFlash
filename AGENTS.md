@@ -24,7 +24,7 @@
 
 - Agents, skills and workflows beyond this repo's `.claude/` come from [agentrc](https://github.com/hathach/agentrc);
   install it before agent work on Adafruit SPIFlash. Its `arduino` skill holds the mechanics both contracts below
-  run, shared with Adafruit TinyUSB Arduino.
+  run.
 - Skill script tests live in `.claude/test/test_*.py`; pre-commit runs them against the installed agentrc
   (`${AGENTRC_DIR:-$HOME/.claude}`); CI fetches the commit `test/hil/agentrc.json` pins instead.
 - Hardware diagnosis and repair use agentrc's `hw-debugger`; independent hardware claims and committed-fix validation
