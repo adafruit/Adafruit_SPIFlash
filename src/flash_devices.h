@@ -399,7 +399,7 @@ typedef struct {
   {                                                                            \
     .total_size = (1UL << 22), /* 4 MiB */                                     \
         .start_up_time_us = 10000, .manufacturer_id = 0xef,                    \
-    .memory_type = 0x60, .capacity = 0x16, .max_clock_speed_mhz = 104,         \
+    .memory_type = 0x40, .capacity = 0x16, .max_clock_speed_mhz = 104,         \
     .quad_enable_bit_mask = 0x02, .has_sector_protection = false,              \
     .supports_fast_read = true, .supports_qspi = true,                         \
     .supports_qspi_writes = false, .write_status_register_split = false,       \
