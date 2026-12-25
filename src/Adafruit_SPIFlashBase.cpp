@@ -99,6 +99,9 @@ static const SPIFlash_Device_t possible_devices[] = {
     // Flash breakout
     W25Q16JV_IQ, W25Q32JV_IQ, W25Q64JV_IQ, W25Q128JV_SQ,
 
+    // Same parts with the quad enable bit clear from the factory
+    W25Q16JV_IM, W25Q32JV_IM, W25Q64JV_IM, W25Q128JV_PM,
+
     // Fujitsu FRAM
     MB85RS64V, MB85RS1MT, MB85RS2MTA, MB85RS4MT,
 
