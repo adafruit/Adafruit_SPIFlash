@@ -70,21 +70,30 @@ Adafruit_FlashTransport_QSPI::Adafruit_FlashTransport_QSPI(
   _io3 = io3;
 }
 
+static uint8_t qspi_gpio(int8_t pin) {
+  return (pin < 0) ? NRF_QSPI_PIN_NOT_CONNECTED
+                   : (uint8_t)digitalPinToPinName(pin);
+}
+
 void Adafruit_FlashTransport_QSPI::begin(void) {
+  bool const quad = supportQuadMode();
+
   // Init QSPI flash
   nrfx_qspi_config_t qspi_cfg = {
       .xip_offset = 0,
       .pins =
           {
-              .sck_pin = (uint8_t)g_ADigitalPinMap[_sck],
-              .csn_pin = (uint8_t)g_ADigitalPinMap[_cs],
-              .io0_pin = (uint8_t)g_ADigitalPinMap[_io0],
-              .io1_pin = (uint8_t)g_ADigitalPinMap[_io1],
-              .io2_pin = (uint8_t)g_ADigitalPinMap[_io2],
-              .io3_pin = (uint8_t)g_ADigitalPinMap[_io3],
+              .sck_pin = qspi_gpio(_sck),
+              .csn_pin = qspi_gpio(_cs),
+              .io0_pin = qspi_gpio(_io0),
+              .io1_pin = qspi_gpio(_io1),
+              .io2_pin = qspi_gpio(quad ? _io2 : -1),
+              .io3_pin = qspi_gpio(quad ? _io3 : -1),
           },
-      .prot_if = {.readoc = NRF_QSPI_READOC_READ4O, // 0x6B read command
-                  .writeoc = NRF_QSPI_WRITEOC_PP4O, // 0x32 write command
+      // read command 0x6B or 0x0B, write command 0x32 or 0x02
+      .prot_if = {.readoc =
+                      quad ? NRF_QSPI_READOC_READ4O : NRF_QSPI_READOC_FASTREAD,
+                  .writeoc = quad ? NRF_QSPI_WRITEOC_PP4O : NRF_QSPI_WRITEOC_PP,
                   .addrmode = NRF_QSPI_ADDRMODE_24BIT,
                   .dpmconfig = false},
       .phy_if =

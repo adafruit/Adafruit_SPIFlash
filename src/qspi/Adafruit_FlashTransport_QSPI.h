@@ -25,7 +25,13 @@
 #ifndef ADAFRUIT_FLASHTRANSPORT_QSPI_H_
 #define ADAFRUIT_FLASHTRANSPORT_QSPI_H_
 
-/// Flash transport over the QSPI peripheral of the SAMD51 or nRF52840
+/// Flash transport over the QSPI peripheral of the SAMD51 or nRF52840.
+///
+/// With IO2 or IO3 set to -1, data uses one line per direction (IO0 out, IO1
+/// in) and the transport drives neither IO2 nor IO3: if the chip uses them as
+/// WP, HOLD or RESET, the board must hold them inactive. The nRF52840 then
+/// always reads with fast read (0x0B), the SAMD51 with what setReadCommand()
+/// selects.
 class Adafruit_FlashTransport_QSPI : public Adafruit_FlashTransport {
 private:
   int8_t _sck, _cs;
@@ -37,8 +43,8 @@ public:
   /// @param pinCS  chip select pin
   /// @param pinIO0 data pin 0
   /// @param pinIO1 data pin 1
-  /// @param pinIO2 data pin 2
-  /// @param pinIO3 data pin 3
+  /// @param pinIO2 data pin 2, -1 for 1-line mode
+  /// @param pinIO3 data pin 3, -1 for 1-line mode
   Adafruit_FlashTransport_QSPI(int8_t pinSCK, int8_t pinCS, int8_t pinIO0,
                                int8_t pinIO1, int8_t pinIO2, int8_t pinIO3);
 
@@ -48,7 +54,7 @@ public:
   virtual void begin(void);
   virtual void end(void);
 
-  virtual bool supportQuadMode(void) { return true; }
+  virtual bool supportQuadMode(void) { return _io2 != -1 && _io3 != -1; }
 
   virtual void setClockSpeed(uint32_t write_hz, uint32_t read_hz);
 
