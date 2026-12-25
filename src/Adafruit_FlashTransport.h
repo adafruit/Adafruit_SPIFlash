@@ -133,7 +133,8 @@ public:
                            uint32_t len) = 0;
 
   /// Check whether the transport accesses the MCU's own flash, which the core
-  /// has already detected and configured
+  /// has already detected and configured. On-chip transports must override this
+  /// and getFlashDevice(); the default false makes begin() run JEDEC detection
   /// @return true if getFlashDevice() replaces the JEDEC detection
   virtual bool isOnChip(void) { return false; }
 

@@ -85,9 +85,9 @@ enum {
 };
 
 static SPIFlash_Device_t const *findDevice(SPIFlash_Device_t const *device_list,
-                                           int count,
+                                           size_t count,
                                            uint8_t const (&jedec_ids)[4]) {
-  for (uint8_t i = 0; i < count; i++) {
+  for (size_t i = 0; i < count; i++) {
     const SPIFlash_Device_t *dev = &device_list[i];
     if (jedec_ids[0] == dev->manufacturer_id &&
         jedec_ids[1] == dev->memory_type && // comment to appease format check
@@ -105,6 +105,7 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
   }
 
   _trans->begin();
+  _flash_dev = NULL;
 
   if (_trans->isOnChip()) {
     // NULL if not identified (e.g. no FAT partition on ESP32)
@@ -116,7 +117,9 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
   // Note: Manufacturer can be assigned with numerous of continuation code
   // (0x7F)
   uint8_t jedec_ids[4];
-  _trans->readCommand(SFLASH_CMD_READ_JEDEC_ID, jedec_ids, 4);
+  if (!_trans->readCommand(SFLASH_CMD_READ_JEDEC_ID, jedec_ids, 4)) {
+    return false;
+  }
 
   // For simplicity with commonly used device, we only check for continuation
   // code at 2nd byte (e.g Fujitsu FRAM devices)
