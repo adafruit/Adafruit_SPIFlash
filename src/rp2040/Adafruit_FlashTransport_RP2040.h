@@ -29,8 +29,9 @@
 #include "SPI.h"
 #include "flash_devices.h"
 
-/// Flash transport for a region of the RP2040's own flash, accessed through
-/// the Pico SDK flash API
+/// Flash transport for a region of the RP2040's or RP2350's own flash. Reads
+/// copy from the memory-mapped (XIP) flash; erase, program and the JEDEC ID
+/// read use the Pico SDK flash API
 class Adafruit_FlashTransport_RP2040 : public Adafruit_FlashTransport {
 protected:
   uint32_t _start_addr;         ///< Region offset from the start of flash
@@ -54,7 +55,7 @@ public:
   /// Start of the CircuitPython partition: 1 MB, 1.5 MB on Pico W
   static const uint32_t CPY_START_ADDR;
   /// Size of the CircuitPython partition, from CPY_START_ADDR to the end of
-  /// flash
+  /// flash (4 KB before it on RP2350)
   static const uint32_t CPY_SIZE;
 
   /// Generic constructor with address and size. If start_address and size are

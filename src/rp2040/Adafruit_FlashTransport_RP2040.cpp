@@ -38,8 +38,9 @@ extern uint8_t _FS_end;
 
 // CircuitPython partition scheme with
 // - start address = 1 MB (Pico), 1.5 MB (Pico W)
-// - size = total flash - 1 MB + 4KB (since CPY does not reserve EEPROM from
-// arduino core)
+// - size = up to 4 KB past the end of the menu filesystem, since CPY does not
+// reserve EEPROM from arduino core. That is the end of flash on RP2040; on
+// RP2350 the core reserves 8 KB there, so the last 4 KB are left out
 #if defined(ARDUINO_RASPBERRY_PI_PICO_W)
 const uint32_t Adafruit_FlashTransport_RP2040::CPY_START_ADDR = (1536 * 1024);
 #else
