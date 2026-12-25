@@ -48,7 +48,7 @@ Adafruit_FlashTransport_QSPI::Adafruit_FlashTransport_QSPI(void)
 Adafruit_FlashTransport_QSPI::Adafruit_FlashTransport_QSPI(
     int8_t sck, int8_t cs, int8_t io0, int8_t io1, int8_t io2, int8_t io3) {
   _addr_len = 3; // work with most device if not set
-  _cmd_read = SFLASH_CMD_QUAD_READ;
+  _cmd_read = SFLASH_CMD_READ;
   _sck = sck;
   _cs = cs;
   _io0 = io0;
@@ -58,6 +58,9 @@ Adafruit_FlashTransport_QSPI::Adafruit_FlashTransport_QSPI(
 }
 
 void Adafruit_FlashTransport_QSPI::begin(void) {
+  // may still be fast read from a previous chip
+  _cmd_read = SFLASH_CMD_READ;
+
   MCLK->APBCMASK.bit.QSPI_ = true;
   MCLK->AHBMASK.bit.QSPI_ = true;
   MCLK->AHBMASK.bit.QSPI_2X_ = false; // Only true if we are doing DDR.
@@ -69,8 +72,10 @@ void Adafruit_FlashTransport_QSPI::begin(void) {
   pinPeripheral(_cs, PIO_COM);
   pinPeripheral(_io0, PIO_COM);
   pinPeripheral(_io1, PIO_COM);
-  pinPeripheral(_io2, PIO_COM);
-  pinPeripheral(_io3, PIO_COM);
+  if (supportQuadMode()) {
+    pinPeripheral(_io2, PIO_COM);
+    pinPeripheral(_io3, PIO_COM);
+  }
 
   QSPI->BAUD.reg =
       QSPI_BAUD_BAUD(VARIANT_MCK / 4000000UL); // start with low 4Mhz, Mode 0
@@ -141,16 +146,19 @@ bool Adafruit_FlashTransport_QSPI::eraseCommand(uint8_t command,
 
 bool Adafruit_FlashTransport_QSPI::readMemory(uint32_t addr, uint8_t *data,
                                               uint32_t len) {
+  bool const quad = supportQuadMode();
   // Command 0x6B 1 line address, 4 line Data
-  // Quad output mode, read memory type
-  uint32_t iframe = QSPI_INSTRFRAME_WIDTH_QUAD_OUTPUT |
-                    QSPI_INSTRFRAME_ADDRLEN_24BITS |
-                    QSPI_INSTRFRAME_TFRTYPE_READMEMORY |
-                    QSPI_INSTRFRAME_INSTREN | QSPI_INSTRFRAME_ADDREN |
-                    QSPI_INSTRFRAME_DATAEN | QSPI_INSTRFRAME_DUMMYLEN(8);
+  uint8_t const command = quad ? SFLASH_CMD_QUAD_READ : _cmd_read;
+  uint32_t iframe =
+      (quad ? QSPI_INSTRFRAME_WIDTH_QUAD_OUTPUT
+            : QSPI_INSTRFRAME_WIDTH_SINGLE_BIT_SPI) |
+      QSPI_INSTRFRAME_ADDRLEN_24BITS | QSPI_INSTRFRAME_TFRTYPE_READMEMORY |
+      QSPI_INSTRFRAME_INSTREN | QSPI_INSTRFRAME_ADDREN |
+      QSPI_INSTRFRAME_DATAEN |
+      QSPI_INSTRFRAME_DUMMYLEN(command == SFLASH_CMD_READ ? 0 : 8);
 
   samd_peripherals_disable_and_clear_cache();
-  _run_instruction(SFLASH_CMD_QUAD_READ, iframe, addr, data, len);
+  _run_instruction(command, iframe, addr, data, len);
   samd_peripherals_enable_cache();
 
   return true;
@@ -159,14 +167,17 @@ bool Adafruit_FlashTransport_QSPI::readMemory(uint32_t addr, uint8_t *data,
 bool Adafruit_FlashTransport_QSPI::writeMemory(uint32_t addr,
                                                uint8_t const *data,
                                                uint32_t len) {
+  bool const quad = supportQuadMode();
+  uint8_t const command =
+      quad ? SFLASH_CMD_QUAD_PAGE_PROGRAM : SFLASH_CMD_PAGE_PROGRAM;
   uint32_t iframe =
-      QSPI_INSTRFRAME_WIDTH_QUAD_OUTPUT | QSPI_INSTRFRAME_ADDRLEN_24BITS |
-      QSPI_INSTRFRAME_TFRTYPE_WRITEMEMORY | QSPI_INSTRFRAME_INSTREN |
-      QSPI_INSTRFRAME_ADDREN | QSPI_INSTRFRAME_DATAEN;
+      (quad ? QSPI_INSTRFRAME_WIDTH_QUAD_OUTPUT
+            : QSPI_INSTRFRAME_WIDTH_SINGLE_BIT_SPI) |
+      QSPI_INSTRFRAME_ADDRLEN_24BITS | QSPI_INSTRFRAME_TFRTYPE_WRITEMEMORY |
+      QSPI_INSTRFRAME_INSTREN | QSPI_INSTRFRAME_ADDREN | QSPI_INSTRFRAME_DATAEN;
 
   samd_peripherals_disable_and_clear_cache();
-  _run_instruction(SFLASH_CMD_QUAD_PAGE_PROGRAM, iframe, addr, (uint8_t *)data,
-                   len);
+  _run_instruction(command, iframe, addr, (uint8_t *)data, len);
   samd_peripherals_enable_cache();
 
   return true;

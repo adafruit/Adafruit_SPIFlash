@@ -70,21 +70,30 @@ Adafruit_FlashTransport_QSPI::Adafruit_FlashTransport_QSPI(
   _io3 = io3;
 }
 
+static uint8_t qspi_gpio(int8_t pin) {
+  return (pin < 0) ? NRF_QSPI_PIN_NOT_CONNECTED
+                   : (uint8_t)digitalPinToPinName(pin);
+}
+
 void Adafruit_FlashTransport_QSPI::begin(void) {
+  bool const quad = supportQuadMode();
+
   // Init QSPI flash
   nrfx_qspi_config_t qspi_cfg = {
       .xip_offset = 0,
       .pins =
           {
-              .sck_pin = (uint8_t)g_ADigitalPinMap[_sck],
-              .csn_pin = (uint8_t)g_ADigitalPinMap[_cs],
-              .io0_pin = (uint8_t)g_ADigitalPinMap[_io0],
-              .io1_pin = (uint8_t)g_ADigitalPinMap[_io1],
-              .io2_pin = (uint8_t)g_ADigitalPinMap[_io2],
-              .io3_pin = (uint8_t)g_ADigitalPinMap[_io3],
+              .sck_pin = qspi_gpio(_sck),
+              .csn_pin = qspi_gpio(_cs),
+              .io0_pin = qspi_gpio(_io0),
+              .io1_pin = qspi_gpio(_io1),
+              .io2_pin = qspi_gpio(quad ? _io2 : -1),
+              .io3_pin = qspi_gpio(quad ? _io3 : -1),
           },
-      .prot_if = {.readoc = NRF_QSPI_READOC_READ4O, // 0x6B read command
-                  .writeoc = NRF_QSPI_WRITEOC_PP4O, // 0x32 write command
+      // read command 0x6B or 0x0B, write command 0x32 or 0x02
+      .prot_if = {.readoc =
+                      quad ? NRF_QSPI_READOC_READ4O : NRF_QSPI_READOC_FASTREAD,
+                  .writeoc = quad ? NRF_QSPI_WRITEOC_PP4O : NRF_QSPI_WRITEOC_PP,
                   .addrmode = NRF_QSPI_ADDRMODE_24BIT,
                   .dpmconfig = false},
       .phy_if =
@@ -183,8 +192,48 @@ bool Adafruit_FlashTransport_QSPI::eraseCommand(uint8_t command,
 //--------------------------------------------------------------------+
 // Read & Write
 //--------------------------------------------------------------------+
-static uint32_t read_write_odd(bool read_op, uint32_t addr, uint8_t *data,
-                               uint32_t len) {
+static bool wait_program_done(void) {
+  nrf_qspi_cinstr_conf_t const cinstr_cfg = {.opcode = SFLASH_CMD_READ_STATUS,
+                                             .length = NRF_QSPI_CINSTR_LEN_2B,
+                                             .io2_level = true,
+                                             .io3_level = true,
+                                             .wipwait = false,
+                                             .wren = false};
+  uint8_t status;
+
+  do {
+    if (NRFX_SUCCESS != nrfx_qspi_cinstr_xfer(&cinstr_cfg, NULL, &status)) {
+      return false;
+    }
+  } while (status & 0x01);
+
+  return true;
+}
+
+// Program 1 to 3 bytes in 1-line mode with the exact length: WRITE.CNT must be
+// a multiple of 4, and FRAM would store the 0xff padding
+static bool program_odd(uint32_t addr, uint8_t const *data, uint32_t count) {
+  uint8_t buf[3 + 3] = {(uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
+                        (uint8_t)addr};
+  memcpy(buf + 3, data, count);
+
+  nrf_qspi_cinstr_conf_t const cinstr_cfg = {
+      .opcode = SFLASH_CMD_PAGE_PROGRAM,
+      .length = (nrf_qspi_cinstr_len_t)(1 + 3 + count),
+      .io2_level = true,
+      .io3_level = true,
+      .wipwait =
+          false, // nrfx times out after 1 ms, a page program can be longer
+      .wren = true};
+
+  // wait before for a preceding nrfx_qspi_write(), after for a following one
+  return wait_program_done() &&
+         NRFX_SUCCESS == nrfx_qspi_cinstr_xfer(&cinstr_cfg, buf, NULL) &&
+         wait_program_done();
+}
+
+static uint32_t read_write_odd(bool read_op, bool quad, uint32_t addr,
+                               uint8_t *data, uint32_t len) {
   uint8_t buf4[4] __attribute__((aligned(4)));
   uint32_t count = 4 - (((uint32_t)data) & 0x03);
   count = min(count, len);
@@ -195,6 +244,10 @@ static uint32_t read_write_odd(bool read_op, uint32_t addr, uint8_t *data,
     }
 
     memcpy(data, buf4, count);
+  } else if (!quad) {
+    if (!program_odd(addr, data, count)) {
+      return 0;
+    }
   } else {
     memset(buf4, 0xff, 4);
     memcpy(buf4, data, count);
@@ -207,11 +260,11 @@ static uint32_t read_write_odd(bool read_op, uint32_t addr, uint8_t *data,
   return count;
 }
 
-static bool read_write_memory(bool read_op, uint32_t addr, uint8_t *data,
-                              uint32_t len) {
+static bool read_write_memory(bool read_op, bool quad, uint32_t addr,
+                              uint8_t *data, uint32_t len) {
   // buffer is not 4-byte aligned
   if (((uint32_t)data) & 3) {
-    uint32_t const count = read_write_odd(read_op, addr, data, len);
+    uint32_t const count = read_write_odd(read_op, quad, addr, data, len);
     if (!count) {
       return false;
     }
@@ -245,7 +298,7 @@ static bool read_write_memory(bool read_op, uint32_t addr, uint8_t *data,
   // Now, if we have any bytes left over, we must do a final read of 4
   // bytes and copy 1, 2, or 3 bytes to data.
   if (len) {
-    if (!read_write_odd(read_op, addr, data, len)) {
+    if (!read_write_odd(read_op, quad, addr, data, len)) {
       return false;
     }
   }
@@ -255,13 +308,14 @@ static bool read_write_memory(bool read_op, uint32_t addr, uint8_t *data,
 
 bool Adafruit_FlashTransport_QSPI::readMemory(uint32_t addr, uint8_t *data,
                                               uint32_t len) {
-  return read_write_memory(true, addr, data, len);
+  return read_write_memory(true, supportQuadMode(), addr, data, len);
 }
 
 bool Adafruit_FlashTransport_QSPI::writeMemory(uint32_t addr,
                                                uint8_t const *data,
                                                uint32_t len) {
-  return read_write_memory(false, addr, (uint8_t *)data, len);
+  return read_write_memory(false, supportQuadMode(), addr, (uint8_t *)data,
+                           len);
 }
 
 #endif
