@@ -76,12 +76,12 @@ void Adafruit_FlashTransport_QSPI::begin(void) {
       .xip_offset = 0,
       .pins =
           {
-              .sck_pin = (uint8_t)g_ADigitalPinMap[_sck],
-              .csn_pin = (uint8_t)g_ADigitalPinMap[_cs],
-              .io0_pin = (uint8_t)g_ADigitalPinMap[_io0],
-              .io1_pin = (uint8_t)g_ADigitalPinMap[_io1],
-              .io2_pin = (uint8_t)g_ADigitalPinMap[_io2],
-              .io3_pin = (uint8_t)g_ADigitalPinMap[_io3],
+              .sck_pin = (uint8_t)digitalPinToPinName(_sck),
+              .csn_pin = (uint8_t)digitalPinToPinName(_cs),
+              .io0_pin = (uint8_t)digitalPinToPinName(_io0),
+              .io1_pin = (uint8_t)digitalPinToPinName(_io1),
+              .io2_pin = (uint8_t)digitalPinToPinName(_io2),
+              .io3_pin = (uint8_t)digitalPinToPinName(_io3),
           },
       .prot_if = {.readoc = NRF_QSPI_READOC_READ4O, // 0x6B read command
                   .writeoc = NRF_QSPI_WRITEOC_PP4O, // 0x32 write command
