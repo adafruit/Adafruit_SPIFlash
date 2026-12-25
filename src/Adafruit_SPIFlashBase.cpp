@@ -514,7 +514,9 @@ uint32_t Adafruit_SPIFlashBase::writeBuffer(uint32_t address,
   if (_flash_dev->is_fram) {
     writeEnable();
 
-    _trans->writeMemory(address, buffer, len);
+    if (!_trans->writeMemory(address, buffer, len)) {
+      len = 0; // the transport does not report how much was written
+    }
 
     writeDisable();
   } else {
