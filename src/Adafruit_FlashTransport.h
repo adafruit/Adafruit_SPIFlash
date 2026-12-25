@@ -26,7 +26,10 @@
 #define ADAFRUIT_FLASHTRANSPORT_H_
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+
+#include "flash_devices.h"
 
 enum {
   SFLASH_CMD_READ = 0x03,      // Single Read
@@ -128,6 +131,16 @@ public:
   /// @return true if success
   virtual bool writeMemory(uint32_t addr, uint8_t const *data,
                            uint32_t len) = 0;
+
+  /// Check whether the transport accesses the MCU's own flash, which the core
+  /// has already detected and configured
+  /// @return true if getFlashDevice() replaces the JEDEC detection
+  virtual bool isOnChip(void) { return false; }
+
+  /// Get the device description of an on-chip transport
+  /// @return flash device, NULL if it could not be identified or the transport
+  ///         is not on-chip
+  virtual SPIFlash_Device_t *getFlashDevice(void) { return NULL; }
 
   /// Set the number of address bytes sent with each command
   /// @param addr_len number of address bytes: 2, 3 or 4 (begin() picks 2 for

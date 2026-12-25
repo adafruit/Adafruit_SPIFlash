@@ -75,7 +75,8 @@ public:
   /// allocated for FRAM, on AVR, when useCache is false or when this returns
   /// false.
   /// @param flash_devs extra devices to check before the built-in list, NULL
-  ///                   for none (ignored on ESP32 and RP2040)
+  ///                   for none (ignored by the ESP32 and RP2040 on-chip
+  ///                   transports)
   /// @param count      number of entries in flash_devs
   /// @return same as Adafruit_SPIFlashBase::begin()
   bool begin(SPIFlash_Device_t const *flash_devs = NULL, size_t count = 1);
