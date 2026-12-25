@@ -167,6 +167,25 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
     return false;
   }
 
+  // Addressing byte depends on total size
+  uint8_t addr_byte;
+  if (_flash_dev->total_size > 16UL * 1024 * 1024) {
+    addr_byte = 4;
+  } else if (_flash_dev->total_size > 64UL * 1024) {
+    addr_byte = 3;
+  } else {
+    addr_byte = 2;
+  }
+
+  if (!_trans->supportAddressLength(addr_byte)) {
+#if SPIFLASH_DEBUG
+    Serial.print("Transport does not support address length ");
+    Serial.println(addr_byte);
+#endif
+    _flash_dev = NULL;
+    return false;
+  }
+
   // We don't know what state the flash is in so wait for any remaining writes
   // and then reset (Skip this procedure for FRAM)
   if (!_flash_dev->is_fram) {
@@ -233,16 +252,9 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
     }
   }
 
-  // Addressing byte depends on total size
-  uint8_t addr_byte;
-  if (_flash_dev->total_size > 16UL * 1024 * 1024) {
-    addr_byte = 4;
+  if (addr_byte == 4) {
     // Enable 4-Byte address mode (This has to be done after the reset above)
     _trans->runCommand(SFLASH_CMD_4_BYTE_ADDR);
-  } else if (_flash_dev->total_size > 64UL * 1024) {
-    addr_byte = 3;
-  } else {
-    addr_byte = 2;
   }
 
   _trans->setAddressLength(addr_byte);

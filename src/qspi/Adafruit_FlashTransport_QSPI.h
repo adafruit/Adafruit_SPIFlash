@@ -32,6 +32,10 @@
 /// WP, HOLD or RESET, the board must hold them inactive. The nRF52840 then
 /// always reads with fast read (0x0B), the SAMD51 with what setReadCommand()
 /// selects.
+///
+/// Addresses are always 3 bytes. In 1-line mode begin() of the flash object
+/// fails for a chip that takes 2 (64KB or less, e.g. MB85RS64V) or 4 (above
+/// 16MB); quad mode does not check.
 class Adafruit_FlashTransport_QSPI : public Adafruit_FlashTransport {
 private:
   int8_t _sck, _cs;
@@ -55,6 +59,9 @@ public:
   virtual void end(void);
 
   virtual bool supportQuadMode(void) { return _io2 != -1 && _io3 != -1; }
+  virtual bool supportAddressLength(uint8_t addr_len) {
+    return supportQuadMode() || addr_len == 3;
+  }
 
   virtual void setClockSpeed(uint32_t write_hz, uint32_t read_hz);
 
