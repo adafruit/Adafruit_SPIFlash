@@ -57,7 +57,8 @@ public:
   /// Deinitialize the transport and forget the flash device
   void end(void);
 
-  /// Set a pin that is driven while the flash is being accessed, e.g. an LED
+  /// Set a pin that is driven while the flash is being accessed, e.g. an LED.
+  /// The caller must configure the pin as an output with pinMode().
   /// @param pin      pin number, -1 to disable
   /// @param state_on pin level when active
   void setIndicator(int pin, bool state_on = true);
@@ -87,7 +88,7 @@ public:
   /// stays set after writeEnable() until a program, erase or status register
   /// write completes or writeDisable() is called, so on transports that read
   /// the real status register, calling this after writeEnable() with none of
-  /// those following blocks forever.
+  /// those following blocks forever. Returns at once without a flash device.
   void waitUntilReady(void);
 
   /// Set the write enable latch
@@ -99,7 +100,8 @@ public:
   bool writeDisable(void);
 
   /// Check whether the flash is idle (both WIP and WREN are clear)
-  /// @return true if ready
+  /// @return true if ready, always for FRAM and the ESP32 and RP2040 on-chip
+  ///         transports; false if no flash device
   bool isReady(void);
 
   /// Get the JEDEC ID of the flash

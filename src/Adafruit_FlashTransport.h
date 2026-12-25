@@ -131,7 +131,9 @@ public:
 
   /// Set the number of address bytes sent with each command
   /// @param addr_len number of address bytes: 2, 3 or 4 (begin() picks 2 for
-  ///                 devices of 64KB or less, e.g. small FRAM)
+  ///                 devices of 64KB or less, e.g. small FRAM). Only the SPI
+  ///                 transport uses it; the QSPI transports always send 3
+  ///                 bytes.
   void setAddressLength(uint8_t addr_len) { _addr_len = addr_len; }
 
   /// Set the command used for memory reads
