@@ -99,6 +99,9 @@ static const SPIFlash_Device_t possible_devices[] = {
     // Flash breakout
     W25Q16JV_IQ, W25Q32JV_IQ, W25Q64JV_IQ, W25Q128JV_SQ,
 
+    // Same parts with the quad enable bit clear from the factory
+    W25Q16JV_IM, W25Q32JV_IM, W25Q64JV_IM, W25Q128JV_PM,
+
     // Fujitsu FRAM
     MB85RS64V, MB85RS1MT, MB85RS2MTA, MB85RS4MT,
 
@@ -214,9 +217,12 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
 
     // Check the quad enable bit.
     if ((status & _flash_dev->quad_enable_bit_mask) == 0) {
-      writeEnable();
+      // Keep the other bits, e.g. block protection. Read before writeEnable()
+      // so that the write enable latch is not written back.
+      uint8_t full_status[2] = {
+          readStatus(), (uint8_t)(status | _flash_dev->quad_enable_bit_mask)};
 
-      uint8_t full_status[2] = {0x00, _flash_dev->quad_enable_bit_mask};
+      writeEnable();
 
       if (_flash_dev->write_status_register_split) {
         _trans->writeCommand(SFLASH_CMD_WRITE_STATUS2, full_status + 1, 1);
