@@ -212,7 +212,7 @@ typedef struct {
 
 // Settings for the Macronix MX25R1635F 2MiB SPI flash.
 // Datasheet:
-// https://www.macronix.com/Lists/Datasheet/Attachments/7595/MX25R1635F,%20Wide%20Range,%2016Mb,%20v1.6.pdf
+// https://www.macronix.com/Lists/Datasheet/Attachments/8702/MX25R1635F,%20Wide%20Range,%2016Mb,%20v1.6.pdf
 // By default its in lower power mode which can only do 8mhz. In high power mode
 // it can do 80mhz.
 #define MX25R1635F                                                             \
@@ -228,7 +228,7 @@ typedef struct {
 
 // Settings for the Macronix MX25L3233F 4MiB SPI flash.
 // Datasheet:
-// http://www.macronix.com/Lists/Datasheet/Attachments/7426/MX25L3233F,%203V,%2032Mb,%20v1.6.pdf
+// https://www.macronix.com/Lists/Datasheet/Attachments/8933/MX25L3233F,%203V,%2032Mb,%20v1.7.pdf
 #define MX25L3233F                                                             \
   {                                                                            \
     .total_size = (1UL << 22), /* 4 MiB */                                     \
@@ -242,7 +242,7 @@ typedef struct {
 
 // Settings for the Macronix MX25L6433F 8MiB SPI flash.
 // Datasheet:
-// https://www.macronix.com/Lists/Datasheet/Attachments/7408/MX25L6433F,%203V,%2064Mb,%20v1.6.pdf
+// https://www.macronix.com/Lists/Datasheet/Attachments/9127/MX25L6433F,%203V,%2064Mb,%20v1.9.pdf
 #define MX25L6433F                                                             \
   {                                                                            \
     .total_size = (1UL << 23), /* 8 MiB */                                     \
@@ -256,7 +256,7 @@ typedef struct {
 
 // Settings for the Macronix MX25R6435F 8MiB SPI flash.
 // Datasheet:
-// http://www.macronix.com/Lists/Datasheet/Attachments/7428/MX25R6435F,%20Wide%20Range,%2064Mb,%20v1.4.pdf
+// https://www.macronix.com/Lists/Datasheet/Attachments/8868/MX25R6435F,%20Wide%20Range,%2064Mb,%20v1.6.pdf
 // By default its in lower power mode which can only do 8mhz. In high power mode
 // it can do 80mhz.
 #define MX25R6435F                                                             \
@@ -272,7 +272,7 @@ typedef struct {
 
 // Settings for the Macronix MX25L12833F 16MiB SPI flash.
 // Datasheet:
-// https://www.macronix.com/Lists/Datasheet/Attachments/7408/MX25L12833F,%203V,%2064Mb,%20v1.6.pdf
+// https://www.macronix.com/Lists/Datasheet/Attachments/9273/MX25L12833F,%203V,%20128Mb,%20v1.1.pdf
 #define MX25L12833F                                                            \
   {                                                                            \
     .total_size = (1UL << 24), /* 8 MiB */                                     \
@@ -529,7 +529,7 @@ typedef struct {
 
 // Settings for the Puya Semiconductor P25Q16H 2MiB QSPI flash.
 // Datasheet:
-// https://www.puyasemi.com/uploadfiles/2021/12/202112201130233023.pdf
+// https://www.puyasemi.com/download_path/%E6%95%B0%E6%8D%AE%E6%89%8B%E5%86%8C/Flash%20%E8%8A%AF%E7%89%87/P25Q16H_Datasheet_V2.1.pdf
 #define P25Q16H                                                                \
   {                                                                            \
     .total_size = (1 << 21), /* 2 MiB */                                       \
