@@ -254,7 +254,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Set a pin that is driven while the flash is being accessed, e.g. an LED </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Set a pin that is driven while the flash is being accessed, e.g. an LED. The caller must configure the pin as an output with pinMode(). </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pin</td><td>pin number, -1 to disable </td></tr>
     <tr><td class="paramname">state_on</td><td>pin level when active </td></tr>
@@ -374,7 +374,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Block until both the write-in-progress bit and the write enable latch are clear in status register 1 (returns at once for FRAM). The latch stays set after <a class="el" href="class_adafruit___s_p_i_flash_base.html#a472e757531985d76304fd5bc2cd17869">writeEnable()</a> until a program, erase or status register write completes or <a class="el" href="class_adafruit___s_p_i_flash_base.html#a1f58ef3dd3b427863adaffde90608a87">writeDisable()</a> is called, so on transports that read the real status register, calling this after <a class="el" href="class_adafruit___s_p_i_flash_base.html#a472e757531985d76304fd5bc2cd17869">writeEnable()</a> with none of those following blocks forever. </p>
+<p>Block until both the write-in-progress bit and the write enable latch are clear in status register 1 (returns at once for FRAM). The latch stays set after <a class="el" href="class_adafruit___s_p_i_flash_base.html#a472e757531985d76304fd5bc2cd17869">writeEnable()</a> until a program, erase or status register write completes or <a class="el" href="class_adafruit___s_p_i_flash_base.html#a1f58ef3dd3b427863adaffde90608a87">writeDisable()</a> is called, so on transports that read the real status register, calling this after <a class="el" href="class_adafruit___s_p_i_flash_base.html#a472e757531985d76304fd5bc2cd17869">writeEnable()</a> with none of those following blocks forever. Returns at once without a flash device. </p>
 
 </div>
 </div>
@@ -431,7 +431,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Check whether the flash is idle (both WIP and WREN are clear) </p><dl class="section return"><dt>Returns</dt><dd>true if ready </dd></dl>
+<p>Check whether the flash is idle (both WIP and WREN are clear) </p><dl class="section return"><dt>Returns</dt><dd>true if ready, always for FRAM and the ESP32 and RP2040 on-chip transports; false if no flash device </dd></dl>
 
 </div>
 </div>

@@ -490,7 +490,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="c
 </div><div class="memdoc">
 <p>Set the number of address bytes sent with each command </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">addr_len</td><td>number of address bytes: 2, 3 or 4 (<a class="el" href="class_adafruit___flash_transport.html#aa188b5c839cd785c2ee18993417619e6" title="Initialize the transport. ">begin()</a> picks 2 for devices of 64KB or less, e.g. small FRAM) </td></tr>
+    <tr><td class="paramname">addr_len</td><td>number of address bytes: 2, 3 or 4 (<a class="el" href="class_adafruit___flash_transport.html#aa188b5c839cd785c2ee18993417619e6" title="Initialize the transport. ">begin()</a> picks 2 for devices of 64KB or less, e.g. small FRAM). Only the SPI transport uses it; the QSPI transports always send 3 bytes. </td></tr>
   </table>
   </dd>
 </dl>
