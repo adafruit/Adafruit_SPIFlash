@@ -80,6 +80,15 @@ public:
   /// @return true if quad mode is supported
   virtual bool supportQuadMode(void) = 0;
 
+  /// Check whether the transport can address a chip that takes this many
+  /// address bytes; begin() fails for a chip it cannot address
+  /// @param addr_len number of address bytes: 2, 3 or 4
+  /// @return true if the address length is supported
+  virtual bool supportAddressLength(uint8_t addr_len) {
+    (void)addr_len;
+    return true;
+  }
+
   /// Set clock speed in hertz
   /// @param write_hz Write clock speed in hertz
   /// @param read_hz  Read  clock speed in hertz
