@@ -310,6 +310,10 @@ uint8_t Adafruit_SPIFlashBase::readStatus2(void) {
 }
 
 bool Adafruit_SPIFlashBase::isReady(void) {
+  if (!_flash_dev) {
+    return false;
+  }
+
   if (_flash_dev->is_fram) {
     return true;
   } else {
@@ -318,6 +322,10 @@ bool Adafruit_SPIFlashBase::isReady(void) {
 }
 
 void Adafruit_SPIFlashBase::waitUntilReady(void) {
+  if (!_flash_dev) {
+    return;
+  }
+
   // FRAM has no need to wait for either read or write operation
   if (_flash_dev->is_fram) {
     return;

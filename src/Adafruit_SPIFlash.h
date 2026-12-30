@@ -89,8 +89,9 @@ public:
   bool isCached(void) { return _cache_en && (_cache != NULL); }
 
   //------------- SdFat v2 FsBlockDeviceInterface API -------------//
-  /// Check whether a write or erase is in progress
-  /// @return true if busy
+  /// Check whether the flash is busy, the opposite of isReady()
+  /// @return true if a write or erase is in progress, the write enable latch
+  ///         is set, or there is no flash device
   virtual bool isBusy();
 
   /// Get the number of 512 byte sectors

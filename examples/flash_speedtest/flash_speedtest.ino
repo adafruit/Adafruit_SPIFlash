@@ -35,7 +35,12 @@ void setup() {
   while (!Serial) {
     delay(100); // wait for native usb
   }
-  flash.begin();
+  if (!flash.begin()) {
+    Serial.println("Error, failed to initialize flash chip!");
+    while (1) {
+      delay(10);
+    }
+  }
 
   pinMode(led_pin, OUTPUT);
   flash.setIndicator(led_pin, true);
