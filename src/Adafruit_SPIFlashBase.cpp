@@ -61,33 +61,6 @@ Adafruit_SPIFlashBase::Adafruit_SPIFlashBase(
   _ind_active = true;
 }
 
-#if defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_RP2040)
-
-// For ESP32 and RP2040 the SPI flash is already detected and configured
-// We could skip the initial sequence
-bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
-                                  size_t count) {
-  (void)flash_devs;
-  (void)count;
-
-  if (_trans == NULL) {
-    return false;
-  }
-
-  _trans->begin();
-
-#if defined(ARDUINO_ARCH_ESP32)
-  _flash_dev = ((Adafruit_FlashTransport_ESP32 *)_trans)->getFlashDevice();
-#elif defined(ARDUINO_ARCH_RP2040)
-  _flash_dev = ((Adafruit_FlashTransport_RP2040 *)_trans)->getFlashDevice();
-#endif
-
-  // NULL if the flash could not be identified (e.g. no FAT partition on ESP32)
-  return _flash_dev != NULL;
-}
-
-#else
-
 /// List of all possible flash devices used by Adafruit boards
 static const SPIFlash_Device_t possible_devices[] = {
     // Main devices used in current Adafruit products
@@ -112,9 +85,9 @@ enum {
 };
 
 static SPIFlash_Device_t const *findDevice(SPIFlash_Device_t const *device_list,
-                                           int count,
+                                           size_t count,
                                            uint8_t const (&jedec_ids)[4]) {
-  for (uint8_t i = 0; i < count; i++) {
+  for (size_t i = 0; i < count; i++) {
     const SPIFlash_Device_t *dev = &device_list[i];
     if (jedec_ids[0] == dev->manufacturer_id &&
         jedec_ids[1] == dev->memory_type && // comment to appease format check
@@ -132,12 +105,21 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
   }
 
   _trans->begin();
+  _flash_dev = NULL;
+
+  if (_trans->isOnChip()) {
+    // NULL if not identified (e.g. no FAT partition on ESP32)
+    _flash_dev = _trans->getFlashDevice();
+    return _flash_dev != NULL;
+  }
 
   //------------- flash detection -------------//
   // Note: Manufacturer can be assigned with numerous of continuation code
   // (0x7F)
   uint8_t jedec_ids[4];
-  _trans->readCommand(SFLASH_CMD_READ_JEDEC_ID, jedec_ids, 4);
+  if (!_trans->readCommand(SFLASH_CMD_READ_JEDEC_ID, jedec_ids, 4)) {
+    return false;
+  }
 
   // For simplicity with commonly used device, we only check for continuation
   // code at 2nd byte (e.g Fujitsu FRAM devices)
@@ -261,8 +243,6 @@ bool Adafruit_SPIFlashBase::begin(SPIFlash_Device_t const *flash_devs,
 
   return true;
 }
-
-#endif // ARDUINO_ARCH_ESP32
 
 void Adafruit_SPIFlashBase::end(void) {
   if (_trans == NULL) {

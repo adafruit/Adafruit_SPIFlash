@@ -44,6 +44,7 @@ public:
   virtual void end(void);
 
   virtual bool supportQuadMode(void) { return false; }
+  virtual bool isOnChip(void) { return true; }
 
   virtual void setClockSpeed(uint32_t write_hz, uint32_t read_hz);
 
@@ -59,7 +60,7 @@ public:
   /// begin() can skip the detection sequence
   /// @return device with the partition size and the flash JEDEC ID, NULL if
   ///         there is no FAT partition or the ID could not be read
-  SPIFlash_Device_t *getFlashDevice(void);
+  virtual SPIFlash_Device_t *getFlashDevice(void);
 };
 
 #endif /* ADAFRUIT_FLASHTRANSPORT_ESP32_H_ */

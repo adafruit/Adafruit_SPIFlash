@@ -75,6 +75,7 @@ public:
   virtual void end(void);
 
   virtual bool supportQuadMode(void) { return false; }
+  virtual bool isOnChip(void) { return true; }
 
   virtual void setClockSpeed(uint32_t write_hz, uint32_t read_hz);
 
@@ -89,7 +90,7 @@ public:
   /// Get the flash device already detected and configured, so begin() can
   /// skip the detection sequence
   /// @return device with the region size and the JEDEC ID read at begin()
-  SPIFlash_Device_t *getFlashDevice(void);
+  virtual SPIFlash_Device_t *getFlashDevice(void);
 };
 
 /// RP2040 flash transport for the CircuitPython partition (CPY_START_ADDR,

@@ -38,6 +38,10 @@ Adafruit_FlashTransport_SPI::Adafruit_FlashTransport_SPI(uint8_t ss,
     : Adafruit_FlashTransport_SPI(ss, &spiinterface) {}
 
 void Adafruit_FlashTransport_SPI::begin(void) {
+  // A previous session may have left another chip's read command and clock
+  _cmd_read = SFLASH_CMD_READ;
+  _clock_wr = _clock_rd = 4000000;
+
   pinMode(_ss, OUTPUT);
   digitalWrite(_ss, HIGH);
 
