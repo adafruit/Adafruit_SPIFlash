@@ -135,6 +135,7 @@ bool Adafruit_FlashTransport_QSPI::eraseCommand(uint8_t command,
                     QSPI_INSTRFRAME_TFRTYPE_WRITE | QSPI_INSTRFRAME_INSTREN |
                     QSPI_INSTRFRAME_ADDREN;
 
+  QSPI->INSTRADDR.reg = address;
   _run_instruction(command, iframe, address, NULL, 0);
   return true;
 }
@@ -199,10 +200,6 @@ void Adafruit_FlashTransport_QSPI::setClockSpeed(uint32_t clock_hz,
 /**************************************************************************/
 static void _run_instruction(uint8_t command, uint32_t iframe, uint32_t addr,
                              uint8_t *buffer, uint32_t size) {
-  if (command == SFLASH_CMD_ERASE_SECTOR || command == SFLASH_CMD_ERASE_BLOCK) {
-    QSPI->INSTRADDR.reg = addr;
-  }
-
   QSPI->INSTRCTRL.bit.INSTR = command;
   QSPI->INSTRFRAME.reg = iframe;
 
